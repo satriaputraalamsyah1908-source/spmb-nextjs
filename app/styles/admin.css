@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  background: #dcdcdc;
+  background: #edf4ee;
   color: #333;
   border-radius: 22px;
   padding: 0.7rem 1.2rem;
@@ -121,8 +121,8 @@
   margin-bottom: 1.5rem;
 }
 .pd-table-wrap {
-  background: #dcdcdc;
-  border: 2px solid #111;
+  background: #f5f8f5;
+  border: 2px solid #b8cbbd;
   border-radius: 14px;
   padding: 1.2rem;
   overflow-x: auto;
@@ -135,11 +135,12 @@
   font-size: 1.05rem;
 }
 .pd-table th {
-  background: #a4d6a4;
+  background: #6d9274;
+  color: #fff;
   padding: 0.9rem 0.8rem;
   font-weight: 400;
   font-size: 1.15rem;
-  border-left: 3px solid #8a8587;
+  border-left: 3px solid #c2d1c5;
 }
 .pd-table th:first-child {
   border-left: 0;
@@ -151,7 +152,7 @@
 .pd-table td {
   padding: 1rem 0.8rem;
   text-align: center;
-  border-left: 3px solid #8a8587;
+  border-left: 3px solid #c2d1c5;
 }
 .pd-table td:first-child {
   border-left: 0;
@@ -182,8 +183,8 @@
 }
 .pd-detail {
   background: #fff;
-  color: #111;
-  border: 3px solid #ffc107;
+  color: #315b3b;
+  border: 2px solid #719477;
   border-radius: 999px;
   padding: 0.35rem 1.1rem;
   font-size: 0.95rem;
@@ -191,7 +192,7 @@
   white-space: nowrap;
 }
 .pd-detail:hover {
-  background: #fff6d6;
+  background: #e8f1e9;
 }
 .pd-more {
   display: flex;
@@ -202,8 +203,8 @@
 }
 .pd-more button {
   margin-left: auto;
-  background: #dcdcdc;
-  color: #111;
+  background: #496f54;
+  color: #fff;
   border: 0;
   border-radius: 999px;
   padding: 0.8rem 2.4rem;
@@ -259,7 +260,7 @@
 }
 .vf-tabs {
   display: flex;
-  background: #0f7a56;
+  background: #496f54;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 999px;
   padding: 0.35rem;
@@ -276,7 +277,7 @@
   position: relative;
 }
 .vf-tabs button.on {
-  background: #3e9a85;
+  background: #6d9274;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 .vf-badge {
@@ -344,8 +345,8 @@
   right: 1rem;
   bottom: 1rem;
   width: min(410px, calc(100vw - 2rem));
-  background: #dcdcdc;
-  color: #111;
+  background: #f5f8f5;
+  color: #26382e;
   border-radius: 40px 40px 40px 40px;
   overflow-y: auto;
   z-index: 40;
@@ -365,7 +366,7 @@
   align-items: center;
   gap: 1rem;
   padding: 2rem 1.6rem 1.4rem;
-  border-bottom: 4px solid #a2a2a2;
+  border-bottom: 4px solid #c2d1c5;
 }
 .vf-who.small {
   padding: 1.6rem 1.4rem 1rem;
@@ -375,8 +376,8 @@
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: #4a4a4a;
-  color: #dcdcdc;
+  background: #496f54;
+  color: #edf4ee;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -396,7 +397,7 @@
 }
 .vf-sec {
   padding: 1rem 1.6rem 1.1rem;
-  border-bottom: 2px solid #a2a2a2;
+  border-bottom: 2px solid #c2d1c5;
 }
 .vf-sec:last-child {
   border-bottom: 0;
@@ -425,7 +426,7 @@
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  background: #a2ab45;
+  background: #547a5d;
   color: #fff;
   border-radius: 14px;
   padding: 0.8rem 1.1rem;
@@ -444,7 +445,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #14d414;
+  background: #4d8760;
   color: #fff;
   font-style: normal;
   font-size: 1.4rem;
@@ -480,10 +481,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  background: #dcdcdc;
-  color: #111;
-  border: 2px solid #111;
-  box-shadow: 2px 2px 0 #111;
+  background: #e8f1e9;
+  color: #315b3b;
+  border: 2px solid #719477;
+  box-shadow: 2px 2px 0 #b8cbbd;
   padding: 0.35rem 1rem;
   text-decoration: none;
   font-size: 1.05rem;
@@ -513,7 +514,7 @@
   font-family: inherit;
 }
 .vf-btn.ok {
-  background: #3d9a14;
+  background: #4d7857;
 }
 .vf-btn.no {
   background: #c0392b;
@@ -539,7 +540,7 @@
   align-items: center;
   gap: 0.8rem;
   margin: 1.2rem 0 1rem;
-  color: #fff;
+  color: #23332a;
 }
 .sl-title h1 {
   font-size: clamp(3rem, 6vw, 4.6rem);
@@ -552,7 +553,7 @@
   cursor: pointer;
 }
 .sl-card {
-  background: #dcdcdc;
+  background: #f5f8f5;
   color: #111;
   border-radius: 40px;
   padding: 0.9rem 0.9rem 1.2rem;
@@ -565,8 +566,8 @@
   padding: 0.2rem 1.6rem 0.9rem;
 }
 .sl-tambah {
-  background: #bfd22a;
-  color: #111;
+  background: #496f54;
+  color: #fff;
   border: 0;
   border-radius: 18px;
   padding: 0.55rem 1.6rem;
@@ -591,7 +592,7 @@
   border-collapse: collapse;
 }
 .sl-table th {
-  background: #93ad8d;
+  background: #6d9274;
   color: #fff;
   font-weight: 400;
   font-size: 1.15rem;
@@ -606,7 +607,7 @@
 }
 .sl-table td {
   padding: 1rem 0.9rem;
-  border-bottom: 3px solid #a2a2a2;
+  border-bottom: 3px solid #c2d1c5;
   vertical-align: middle;
   font-size: 1.05rem;
 }
@@ -615,7 +616,7 @@
   font-size: 1.2rem;
 }
 .sl-table td.q {
-  border-left: 2px solid #a2a2a2;
+  border-left: 2px solid #c2d1c5;
   width: 33%;
   line-height: 1.35;
 }
@@ -653,7 +654,7 @@
   font-size: 0.95rem;
 }
 .sl-ubah {
-  background: #3d7fb5;
+  background: #557b60;
 }
 .sl-hapus {
   background: #c0392b;
@@ -667,8 +668,8 @@
   font-size: 2rem;
 }
 .sl-pager button {
-  background: #7e9c75;
-  color: #111;
+  background: #6d9274;
+  color: #fff;
   border: 0;
   border-radius: 14px;
   width: 70px;
@@ -702,7 +703,7 @@
 }
 .sl-modal textarea:focus,
 .sl-opt input[type="text"]:focus {
-  border-color: #3d9a14;
+  border-color: #496f54;
 }
 .sl-lbl {
   font-weight: 700;
@@ -733,7 +734,7 @@
   background: #c0392b;
 }
 .sl-del {
-  background: #f1f1f1;
+  background: #edf4ee;
   border-radius: 12px;
   padding: 0.7rem 0.9rem;
   margin-bottom: 0.8rem;
@@ -752,7 +753,7 @@
   gap: 0.6rem;
 }
 .vf-btn.blue {
-  background: #3d7fb5;
+  background: #557b60;
 }
 .vf-in {
   width: 100%;
@@ -765,7 +766,7 @@
   outline: none;
 }
 .vf-in:focus {
-  border-color: #3d9a14;
+  border-color: #496f54;
 }
 
 /* ===== Halaman Hasil Seleksi admin (hs-) ===== */
@@ -905,8 +906,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: #bfd22a;
-  color: #111;
+  background: #496f54;
+  color: #fff;
   border: 0;
   border-radius: 14px;
   padding: 0.6rem 1.3rem;
@@ -915,7 +916,8 @@
   font-family: inherit;
 }
 .hs-btn.light {
-  background: #dcdcdc;
+  background: #e8f1e9;
+  color: #315b3b;
 }
 .hs-btn:disabled {
   opacity: 0.5;
@@ -956,8 +958,8 @@
   height: 40px;
   border-radius: 10px;
   border: 0;
-  background: #dcdcdc;
-  color: #111;
+  background: #e8f1e9;
+  color: #315b3b;
   font-size: 1.05rem;
   cursor: pointer;
 }

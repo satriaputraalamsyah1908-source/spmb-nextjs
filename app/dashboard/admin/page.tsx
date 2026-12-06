@@ -108,14 +108,14 @@ export default function DashboardAdminPage() {
   const selected = data?.daftar.find((x) => x.id === selectedId) ?? null;
 
   const segs = [
-    { label: "Terverifikasi", value: r.terverifikasi, color: "#5cff10" },
-    { label: "Lolos Seleksi", value: r.lolos, color: "#e0dc20" },
+    { label: "Terverifikasi", value: r.terverifikasi, color: "#4d7857" },
+    { label: "Lolos Seleksi", value: r.lolos, color: "#8a9b5b" },
     { label: "Belum Terverifikasi", value: r.terdaftar, color: "#e03a2a" },
   ];
   const bars = [
     { label: "Terverifikasi", value: r.terverifikasi, color: "#417a45" },
     { label: "Belum Terverifikasi", value: r.terdaftar, color: "#6b7248" },
-    { label: "Lolos Seleksi", value: r.lolos, color: "#bccc2c" },
+    { label: "Lolos Seleksi", value: r.lolos, color: "#8a9b5b" },
   ];
 
   async function ubahStatus(row: Row, status: Status) {
@@ -217,29 +217,29 @@ export default function DashboardAdminPage() {
         {error && <p className="adm-banner error">{error}</p>}
 
         <div className="adm-stats">
-          <div className="stat" style={{ background: "#e6f4e8" }}>
-            <span className="stat-icon" style={{ background: "#f59a00", color: "#fff", borderRadius: 4 }}>
+          <div className="stat" style={{ background: "#d2e2d5" }}>
+            <span className="stat-icon" style={{ background: "#496f54", color: "#fff", borderRadius: 4 }}>
               <UserIcon size={52} />
             </span>
             <b>{r.total}</b>
             <span>Pendaftar</span>
           </div>
-          <div className="stat" style={{ background: "#ecf7cf" }}>
-            <span className="stat-icon" style={{ color: "#7bc418" }}>
+          <div className="stat" style={{ background: "#c7dbc9" }}>
+            <span className="stat-icon" style={{ color: "#496f54" }}>
               <CheckCircleIcon size={64} />
             </span>
             <b>{r.terverifikasi}</b>
             <span>Terverifikasi</span>
           </div>
-          <div className="stat" style={{ background: "#eedfcf" }}>
-            <span className="stat-icon" style={{ color: "#2a7de1" }}>
+          <div className="stat" style={{ background: "#dce9df" }}>
+            <span className="stat-icon" style={{ color: "#607f68" }}>
               <FileIcon size={64} />
             </span>
             <b>{r.terdaftar}</b>
             <span>Belum Terverifikasi</span>
           </div>
-          <div className="stat" style={{ background: "#f2d675" }}>
-            <span className="stat-icon" style={{ color: "#c98a2a" }}>
+          <div className="stat" style={{ background: "#cfe1d3" }}>
+            <span className="stat-icon" style={{ color: "#718a59" }}>
               <ClockIcon size={64} />
             </span>
             <b>{r.lolos}</b>

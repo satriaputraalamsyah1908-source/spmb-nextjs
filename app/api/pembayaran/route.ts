@@ -3,54 +3,73 @@ import path from "path";
 import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2";
 import {
-  BIAYA,
   JENIS_PENDAFTARAN,
   METODE,
+  biayaJurusan,
   cekBukti,
   cekNamaPengirim,
   cekNoPengirim,
   cekRef,
   cekTanggal,
 } from "../../lib/pembayaran";
+import { aksesSiswa } from "../../lib/server/akses";
 import { dbError, getPool } from "../../lib/server/db";
 import { getSiswaId } from "../../lib/server/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// Pembayaran BIAYA JURUSAN: hanya untuk siswa yang sudah dinyatakan lulus seleksi.
+// (Biaya tes seleksi Rp 200.000 dibayar di formulir pendaftaran: lihat api/biodata.)
 const DIR = path.join(process.cwd(), "uploads", "bukti");
-const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
-const noSession = () => bad("Sesi habis. Silahkan masuk lagi.", 401);
 
-/* ---------- Status & ringkasan pembayaran ---------- */
+const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
+const noSession = () => NextResponse.json({ error: "Sesi habis. Silahkan masuk lagi." }, { status: 401 });
+
+/* ---------- Info pembayaran biaya jurusan ---------- */
 export async function GET() {
   const akunId = await getSiswaId();
   if (!akunId) return noSession();
 
   try {
     const pool = await getPool();
+    const akses = await aksesSiswa(pool, akunId);
     const [rows] = await pool.execute<RowDataPacket[]>(
-      `SELECT b.nama_lengkap, b.nisn, b.jurusan,
+      `SELECT b.id AS biodata_id, b.nama_lengkap, b.nisn, b.jurusan,
               p.metode, p.tipe, p.nominal, p.status AS bayar_status,
-              DATE_FORMAT(p.tanggal_bayar, '%Y-%m-%d') AS tanggal_bayar,
-              p.dibuat_pada
+              DATE_FORMAT(p.tanggal_bayar, '%Y-%m-%d') AS tanggal_bayar, p.dibuat_pada
          FROM akun_siswa a
          LEFT JOIN biodata_siswa b ON b.akun_id = a.id
-         LEFT JOIN pembayaran p ON p.akun_id = a.id
+         LEFT JOIN pembayaran p ON p.akun_id = a.id AND p.jenis = 'jurusan'
         WHERE a.id = ?`,
       [akunId]
     );
     const r = rows[0];
     if (!r) return noSession();
 
+    const ada = !!r.metode;
+    const status = ada ? (r.bayar_status as string) : "belum";
+    // Pembayaran yang sudah dikirim / terverifikasi memakai nominal yang tercatat.
+    // Selain itu (belum bayar / ditolak) memakai biaya sesuai jurusan pilihan saat ini.
+    const biaya = ada && status !== "ditolak" ? Number(r.nominal) : biayaJurusan(r.jurusan);
+
     return NextResponse.json({
-      biaya: BIAYA,
+      biaya, // = biaya jurusan saja
       jenis: JENIS_PENDAFTARAN,
-      biodata: r.nama_lengkap ? { nama: r.nama_lengkap, nisn: r.nisn, jurusan: r.jurusan } : null,
-      status: r.metode ? r.bayar_status : "belum",
-      lunas: r.bayar_status === "terverifikasi",
-      pembayaran: r.metode
-        ? { metode: r.metode, tipe: r.tipe, nominal: r.nominal, status: r.bayar_status, tanggal_bayar: r.tanggal_bayar, dibuat_pada: r.dibuat_pada }
+      biodata: r.biodata_id ? { nama: r.nama_lengkap, nisn: r.nisn, jurusan: r.jurusan } : null,
+      boleh_bayar: akses.lulus, // ditagih setelah dinyatakan lulus
+      hasil: akses.hasil,
+      lunas: status === "terverifikasi",
+      status,
+      pembayaran: ada
+        ? {
+            metode: r.metode,
+            tipe: r.tipe,
+            nominal: r.nominal,
+            status: r.bayar_status,
+            tanggal_bayar: r.tanggal_bayar,
+            dibuat_pada: r.dibuat_pada,
+          }
         : null,
     });
   } catch (e) {
@@ -58,7 +77,7 @@ export async function GET() {
   }
 }
 
-/* ---------- Konfirmasi pembayaran ---------- */
+/* ---------- Konfirmasi pembayaran biaya jurusan ---------- */
 export async function POST(req: Request) {
   const akunId = await getSiswaId();
   if (!akunId) return noSession();
@@ -91,11 +110,16 @@ export async function POST(req: Request) {
   try {
     const pool = await getPool();
 
-    const [bio] = await pool.execute<RowDataPacket[]>("SELECT id FROM biodata_siswa WHERE akun_id = ?", [akunId]);
-    if (bio.length === 0) return bad("Lengkapi Data Diri terlebih dahulu sebelum membayar.");
+    const akses = await aksesSiswa(pool, akunId);
+    if (!akses.biodata) return bad("Lengkapi formulir pendaftaran terlebih dahulu.");
+    if (!akses.lulus) return bad("Biaya jurusan hanya ditagih setelah kamu dinyatakan lulus seleksi.", 403);
+
+    const [bio] = await pool.execute<RowDataPacket[]>("SELECT jurusan FROM biodata_siswa WHERE akun_id = ?", [akunId]);
+    // Nominal dihitung di server dari jurusan yang dipilih siswa (tidak bisa diubah dari browser)
+    const biaya = biayaJurusan(bio[0]?.jurusan);
 
     const [sudah] = await pool.execute<RowDataPacket[]>(
-      "SELECT id, status, bukti_file FROM pembayaran WHERE akun_id = ?",
+      "SELECT id, status, bukti_file FROM pembayaran WHERE akun_id = ? AND jenis = 'jurusan'",
       [akunId]
     );
     const lama = sudah[0];
@@ -115,27 +139,26 @@ export async function POST(req: Request) {
     await writeFile(newPath, Buffer.from(await file.arrayBuffer()));
 
     if (lama) {
-      // Pembayaran sebelumnya ditolak -> kirim ulang, kembali menunggu verifikasi
       await pool.execute(
         `UPDATE pembayaran
             SET metode = ?, tipe = ?, nominal = ?, nama_pengirim = ?, no_pengirim = ?, no_referensi = ?,
                 tanggal_bayar = ?, bukti_file = ?, bukti_nama_asli = ?, status = 'menunggu',
                 dibuat_pada = CURRENT_TIMESTAMP
-          WHERE akun_id = ?`,
-        [m.id, m.tipe, BIAYA, nama, noPengirim, ref || null, tanggal, fileName, file.name.slice(-200), akunId]
+          WHERE id = ?`,
+        [m.id, m.tipe, biaya, nama, noPengirim, ref || null, tanggal, fileName, file.name.slice(-200), lama.id]
       );
       await unlink(path.join(DIR, path.basename(String(lama.bukti_file)))).catch(() => {});
     } else {
       await pool.execute(
         `INSERT INTO pembayaran
-           (akun_id, metode, tipe, nominal, nama_pengirim, no_pengirim, no_referensi,
+           (akun_id, jenis, metode, tipe, nominal, nama_pengirim, no_pengirim, no_referensi,
             tanggal_bayar, bukti_file, bukti_nama_asli, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu')`,
-        [akunId, m.id, m.tipe, BIAYA, nama, noPengirim, ref || null, tanggal, fileName, file.name.slice(-200)]
+         VALUES (?, 'jurusan', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu')`,
+        [akunId, m.id, m.tipe, biaya, nama, noPengirim, ref || null, tanggal, fileName, file.name.slice(-200)]
       );
     }
 
-    return NextResponse.json({ ok: true, status: "menunggu" });
+    return NextResponse.json({ ok: true, status: "menunggu", biaya });
   } catch (e) {
     if (newPath) await unlink(newPath).catch(() => {});
     if ((e as { code?: string })?.code === "ER_DUP_ENTRY") return bad("Pembayaran kamu sudah tercatat.", 409);

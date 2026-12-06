@@ -28,12 +28,16 @@ export default function PortalPage() {
     <main className="portal-page">
       <Image
         src="/images/logo.png"
-        alt="Logo SMA Citra Negara"
+        alt="Logo SMK Citra Negara"
         width={90}
         height={90}
         className="portal-logo"
         unoptimized
       />
+
+      <Link href="/" className="portal-home-link">
+        <span aria-hidden="true">←</span> Kembali ke Beranda
+      </Link>
 
       <header className="portal-head">
         <h2 className="portal-kicker">PORTAL MASUK</h2>

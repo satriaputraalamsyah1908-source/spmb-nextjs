@@ -1,0 +1,524 @@
+/* ===== Halaman publik: Informasi (inf-) ===== */
+.inf {
+  min-height: 100vh;
+  background: #13554f;
+  color: #fff;
+  font-family: system-ui, "Segoe UI", sans-serif;
+}
+.inf-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 4rem;
+  overflow: hidden;
+}
+.inf-hero .hero-bg {
+  object-fit: cover;
+  z-index: 0;
+}
+.inf-hero .hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(8, 28, 20, 0.88));
+}
+.inf-hero .navbar {
+  z-index: 3;
+}
+.inf-intro {
+  position: relative;
+  z-index: 2;
+  width: min(92%, 1000px);
+  text-align: center;
+  margin-top: 2.6rem;
+}
+.inf-pill {
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  color: #c4e83a;
+  border-radius: 999px;
+  padding: 0.7rem 2.6rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.05rem, 2.2vw, 1.55rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.inf-text {
+  margin-top: 2.2rem;
+  display: grid;
+  gap: 0.9rem;
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  line-height: 1.7;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* Fakta singkat */
+.inf-fakta {
+  position: relative;
+  z-index: 2;
+  width: min(92%, 1000px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 2.2rem;
+}
+.inf-fakta div {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 1rem 1.2rem;
+  text-align: center;
+}
+.inf-fakta b {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #c4e83a;
+}
+.inf-fakta span {
+  font-size: 0.92rem;
+  opacity: 0.9;
+}
+
+/* Bagian */
+.inf-sec {
+  width: min(94%, 1240px);
+  margin: 0 auto;
+  padding: 2.4rem 0 0.5rem;
+}
+.inf-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+.inf-sec-head svg {
+  color: #2f9a5a;
+  flex-shrink: 0;
+}
+.inf-sec-head h2 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.inf-sec-head p {
+  font-size: 0.98rem;
+  opacity: 0.9;
+}
+
+/* Kartu jurusan */
+.inf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.3rem;
+}
+.inf-jur {
+  border-radius: 22px;
+  padding: 1.3rem 1.3rem 1.1rem;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s;
+}
+.inf-jur:hover {
+  transform: translateY(-3px);
+}
+.inf-jur-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.inf-logo {
+  width: 92px;
+  height: 100px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.inf-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.inf-logo span {
+  width: 76px;
+  height: 84px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #12301a;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(50% 0, 100% 14%, 100% 62%, 50% 100%, 0 62%, 0 14%);
+}
+.inf-jur h3 {
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.inf-jur h3 small {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 400;
+  opacity: 0.9;
+  margin-top: 0.15rem;
+}
+.inf-jur-bot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.inf-jur-bot em {
+  font-style: normal;
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+}
+.inf-jur-bot .inf-more {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #fff;
+  display: inline-block;
+  color: #fff;
+  font: inherit;
+  font-size: 1.02rem;
+  padding: 0.1rem 0.9rem;
+  cursor: pointer;
+}
+.inf-jur-bot .inf-more:hover {
+  opacity: 0.8;
+}
+
+/* Alur & syarat */
+.inf-dua {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1.3rem;
+}
+.inf-box {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 22px;
+  padding: 1.4rem 1.5rem;
+}
+.inf-box h3 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+  margin-bottom: 1rem;
+}
+.inf-alur {
+  list-style: none;
+  display: grid;
+  gap: 0.85rem;
+  counter-reset: s;
+}
+.inf-alur li {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  counter-increment: s;
+}
+.inf-alur li::before {
+  content: counter(s);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #c4e83a;
+  color: #12301a;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.inf-alur b {
+  display: block;
+  font-weight: 600;
+}
+.inf-alur span {
+  font-size: 0.92rem;
+  opacity: 0.88;
+}
+.inf-syarat {
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+}
+.inf-syarat li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.inf-syarat li::before {
+  content: "✓";
+  color: #c4e83a;
+  font-weight: 700;
+}
+.inf-cta {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: 1.3rem;
+}
+.inf-cta a {
+  padding: 0.7rem 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4a9a22, #2a6a10);
+  font-size: 1rem;
+}
+.inf-cta a.alt {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.inf-foot {
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  padding: 2.4rem 1rem 2rem;
+}
+
+/* Detail jurusan */
+.inf-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.inf-modal {
+  background: #f4f7f2;
+  color: #12301a;
+  border-radius: 22px;
+  width: min(100%, 560px);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.5rem 1.7rem 1.5rem;
+  border-top: 8px solid var(--w, #2f9a5a);
+}
+.inf-modal h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.inf-modal .kode {
+  color: #5a6e5e;
+  font-size: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+.inf-modal h4 {
+  margin: 1rem 0 0.35rem;
+  font-size: 1rem;
+}
+.inf-modal p,
+.inf-modal li {
+  font-size: 0.97rem;
+  line-height: 1.55;
+}
+.inf-modal ul {
+  padding-left: 1.2rem;
+}
+.inf-modal .tutup {
+  display: block;
+  margin: 1.4rem auto 0;
+  background: #2f6a1a;
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.55rem 2.2rem;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  .inf-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .inf-dua {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .inf-grid,
+  .inf-fakta {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Halaman detail jurusan (jd-) ===== */
+.jd {
+  min-height: 100vh;
+  color: #fff;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 3rem;
+}
+.jd-nav {
+  background: rgba(0, 0, 0, 0.22);
+}
+.jd-wrap {
+  width: min(94%, 980px);
+  margin-top: 1.6rem;
+}
+.jd-back {
+  display: inline-block;
+  font-size: 0.95rem;
+  opacity: 0.9;
+  margin-bottom: 0.8rem;
+}
+.jd-back:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+.jd-head {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+}
+.jd-logo {
+  width: 150px;
+  height: 160px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.jd-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.jd-logo span {
+  width: 110px;
+  height: 124px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #12301a;
+  font-weight: 700;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(50% 0, 100% 14%, 100% 62%, 50% 100%, 0 62%, 0 14%);
+}
+.jd-head h1 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.92);
+}
+.jd-intro {
+  margin-top: 1.4rem;
+  text-align: center;
+  display: grid;
+  gap: 0.6rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+.jd section {
+  margin-top: 1.8rem;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+.jd h2 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 400;
+  margin-bottom: 0.6rem;
+}
+.jd section p {
+  margin: 0.4rem 0;
+}
+.jd-ol,
+.jd-ul {
+  padding-left: 1.6rem;
+  margin: 0.4rem 0;
+}
+.jd-ol > li,
+.jd-ul > li {
+  margin-top: 0.3rem;
+}
+.jd section ul:not(.jd-ul):not(.jd-ol) {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.jd-ul {
+  list-style: disc;
+}
+.jd-ul > li > ul {
+  padding-left: 1.5rem;
+  list-style: circle;
+}
+.jd-cta {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 2.4rem;
+}
+.jd-cta a {
+  padding: 0.75rem 1.9rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.jd-cta a.alt {
+  background: rgba(255, 255, 255, 0.14);
+}
+.jd-cta a:hover {
+  filter: brightness(1.15);
+}
+@media (max-width: 620px) {
+  .jd-head {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* Biaya pendaftaran per jurusan */
+.inf-biaya {
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+  opacity: 0.95;
+}
+.inf-biaya b {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #fff;
+}
+.jd-biaya {
+  display: inline-block;
+  margin: 0.4rem 0 1rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 1.05rem;
+}
+.jd-biaya b {
+  color: #d6f24a;
+}
+.inf-biaya small,
+.jd-biaya small {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 400;
+  opacity: 0.85;
+}

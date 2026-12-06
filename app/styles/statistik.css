@@ -1,0 +1,212 @@
+/* ===== Halaman publik: Statistik (stat-) ===== */
+.stat-halaman {
+  position: relative;
+  min-height: 100vh;
+  color: #fff;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 3rem;
+}
+.stat-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.stat-bg img {
+  object-fit: cover;
+}
+.stat-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+.stat-halaman .navbar {
+  z-index: 3;
+}
+.stat-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(94%, 1240px);
+}
+.stat-pill-wrap {
+  text-align: center;
+  margin: 2.2rem 0 1.6rem;
+}
+.stat-pill {
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  color: #6fd45f;
+  border-radius: 999px;
+  padding: 0.7rem 2.8rem;
+  font-size: clamp(1.1rem, 2.4vw, 1.9rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* Panel grafik */
+.stat-panel {
+  background: rgba(225, 225, 225, 0.62);
+  backdrop-filter: blur(10px);
+  border-radius: 56px;
+  padding: 1.6rem 2rem 1.4rem;
+  color: #111;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.stat-tabs {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+  flex-wrap: wrap;
+}
+.stat-tabs button {
+  background: rgba(255, 255, 255, 0.55);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.45rem 1.3rem;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: #222;
+}
+.stat-tabs button.on {
+  background: #c62828;
+  color: #fff;
+}
+.stat-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.stat-chart .grid {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3;
+}
+.stat-chart .sumbu {
+  font-size: 19px;
+  fill: #111;
+}
+.stat-chart .bulan {
+  font-size: 25px;
+  fill: #111;
+}
+.stat-chart .garis {
+  fill: none;
+  stroke: #ee1111;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.stat-chart .drop {
+  stroke: #ee1111;
+  stroke-width: 1.2;
+}
+.stat-chart .titik {
+  fill: #ee1111;
+}
+.stat-chart .nilai {
+  font-size: 19px;
+  font-weight: 600;
+  fill: #8a0a0a;
+}
+.stat-note {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #333;
+  margin-top: 0.3rem;
+}
+.stat-err {
+  background: #f6d6d1;
+  color: #8f1d12;
+  border-radius: 14px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Ringkasan & jurusan */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+.stat-kartu {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  border-radius: 24px;
+  padding: 1.1rem 1rem;
+  text-align: center;
+}
+.stat-kartu b {
+  display: block;
+  font-size: 2.2rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.stat-kartu span {
+  font-size: 0.95rem;
+  opacity: 0.92;
+}
+.stat-jur {
+  margin-top: 1.4rem;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  border-radius: 28px;
+  padding: 1.3rem 1.6rem;
+}
+.stat-jur h2 {
+  font-size: 1.2rem;
+  font-weight: 500;
+  margin-bottom: 0.9rem;
+}
+.stat-jur ul {
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+.stat-jur li {
+  display: grid;
+  grid-template-columns: minmax(150px, 330px) 1fr 3rem;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.95rem;
+}
+.stat-jur .batang {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+.stat-jur .batang i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8be05a, #3fa21e);
+}
+.stat-jur li b {
+  text-align: right;
+}
+@media (max-width: 800px) {
+  .stat-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stat-panel {
+    border-radius: 32px;
+    padding: 1rem;
+  }
+  .stat-jur li {
+    grid-template-columns: 1fr 3rem;
+  }
+  .stat-jur .batang {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

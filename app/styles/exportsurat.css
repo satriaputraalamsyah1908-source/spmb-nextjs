@@ -1,0 +1,152 @@
+/* Jendela Export Data - Hasil Seleksi admin (ex-) */
+.ex-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.ex-box {
+  width: min(560px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #f4f6f2;
+  color: #111;
+  border-radius: 22px;
+  padding: 1.4rem 1.5rem;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+.ex-box h2 {
+  font-size: 1.3rem;
+  color: #1f5a1f;
+}
+.ex-sub {
+  margin: 0.3rem 0 1rem;
+  font-size: 0.88rem;
+  color: #444;
+  line-height: 1.45;
+}
+.ex-info,
+.ex-note {
+  font-size: 0.9rem;
+  color: #444;
+  margin: 0.6rem 0;
+}
+.ex-note {
+  background: #fdf3cf;
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+}
+.ex-err {
+  background: #fbe0dc;
+  color: #8f1d12;
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+}
+.ex-filter {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+.ex-filter button {
+  border: 1px solid #b9c9b0;
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.ex-filter button.on {
+  background: #2f7a2f;
+  border-color: #2f7a2f;
+  color: #fff;
+}
+.ex-list {
+  background: #fff;
+  border: 1px solid #d3dccd;
+  border-radius: 14px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.ex-all,
+.ex-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid #edf1ea;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.ex-all {
+  background: #eef4ea;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+.ex-row span {
+  flex: 1;
+  display: grid;
+}
+.ex-row small {
+  color: #666;
+  font-size: 0.78rem;
+}
+.ex-row em {
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+}
+.ex-row em.ok {
+  background: #d6f0cc;
+  color: #1f6a12;
+}
+.ex-row em.no {
+  background: #f8d9d4;
+  color: #a02a14;
+}
+.ex-act {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.ex-act button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.ex-act .tutup {
+  background: #dcdcdc;
+}
+.ex-act .alt {
+  background: #fff;
+  border: 1px solid #2f7a2f;
+  color: #2f7a2f;
+}
+.ex-act .utama {
+  background: #2f7a2f;
+  color: #fff;
+}
+.ex-act button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ex-ok {
+  background: #d6f0cc;
+  color: #1f6a12;
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}

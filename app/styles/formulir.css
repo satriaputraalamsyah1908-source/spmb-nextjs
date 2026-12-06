@@ -1,0 +1,175 @@
+/* Formulir pendaftaran (fm-) - memakai tampilan kartu biodata yang sudah ada */
+.biodata-page .fm-full {
+  grid-column: 1 / -1;
+}
+.biodata-page .bd-card .fm-full > .bd-group {
+  margin-top: 0;
+}
+.biodata-page .fm-sec {
+  margin: 1.3rem 0 0.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e3eae5;
+  color: #17613d;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.biodata-page .bd-field input[type="date"] {
+  font-family: inherit;
+}
+
+/* Lampiran biaya tes */
+.biodata-page .fm-lampiran {
+  display: grid;
+  gap: 0.6rem 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.biodata-page .fm-lampiran > .fm-tagihan,
+.biodata-page .fm-lampiran > .fm-status,
+.biodata-page .fm-lampiran > .fm-metode,
+.biodata-page .fm-lampiran > .fm-tujuan,
+.biodata-page .fm-lampiran > .bd-msg,
+.biodata-page .fm-lampiran > .fm-full {
+  grid-column: 1 / -1;
+}
+.biodata-page .fm-tagihan {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  background: #f1f7f3;
+  border: 1px solid #cfe2d6;
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+}
+.biodata-page .fm-tagihan small {
+  display: block;
+  color: #5b6b61;
+  font-size: 0.78rem;
+}
+.biodata-page .fm-tagihan b {
+  font-size: 1.6rem;
+  color: #17613d;
+  white-space: nowrap;
+}
+.biodata-page .fm-tagihan p {
+  font-size: 0.85rem;
+  color: #3f4e45;
+  line-height: 1.45;
+}
+.biodata-page .fm-status {
+  border-radius: 12px;
+  padding: 0.8rem 1.1rem;
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.88rem;
+}
+.biodata-page .fm-status.menunggu {
+  background: #fdf3cf;
+  color: #7a6100;
+}
+.biodata-page .fm-status.terverifikasi {
+  background: #dff3e5;
+  color: #17613d;
+}
+.biodata-page .fm-metode .bd-label {
+  margin-bottom: 0.3rem;
+}
+.biodata-page .fm-metode.invalid .fm-opt {
+  border-color: #e0a59d;
+}
+.biodata-page .fm-grup h4 {
+  margin: 0.5rem 0 0.3rem;
+  font-size: 0.8rem;
+  color: #5b6b61;
+  font-weight: 650;
+}
+.biodata-page .fm-opsi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.biodata-page .fm-opt {
+  min-width: 108px;
+  height: 46px;
+  padding: 0 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fbfcfb;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.biodata-page .fm-opt:hover:not(:disabled) {
+  border-color: #39815a;
+}
+.biodata-page .fm-opt.on {
+  border-color: #17613d;
+  background: #e8f4ec;
+  box-shadow: 0 0 0 2px rgba(23, 97, 61, 0.18);
+}
+.biodata-page .fm-opt:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.biodata-page .fm-logo {
+  max-width: 78px;
+  max-height: 28px;
+  object-fit: contain;
+}
+.biodata-page .fm-word {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.biodata-page .fm-tujuan {
+  display: grid;
+  gap: 0.25rem;
+  background: #f8faf8;
+  border: 1px dashed #b9c9bf;
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  font-size: 0.85rem;
+}
+.biodata-page .fm-tujuan > div {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.biodata-page .fm-tujuan strong {
+  font-size: 1.15rem;
+  letter-spacing: 0.5px;
+}
+.biodata-page .fm-tujuan button {
+  border: 0;
+  border-radius: 999px;
+  background: #17613d;
+  color: #fff;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.biodata-page .fm-qris {
+  justify-items: center;
+  text-align: center;
+}
+.biodata-page .fm-qris img {
+  width: min(100%, 260px);
+  height: auto;
+  background: #fff;
+  border-radius: 10px;
+  padding: 6px;
+}
+.biodata-page .fm-qris a {
+  color: #17613d;
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  .biodata-page .fm-lampiran {
+    grid-template-columns: 1fr;
+  }
+  .biodata-page .fm-tagihan {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

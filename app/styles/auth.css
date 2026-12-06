@@ -49,6 +49,37 @@
   height: auto;
 }
 
+.portal-home-link {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(20, 60, 25, 0.65);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.portal-home-link:hover {
+  background: rgba(20, 60, 25, 0.9);
+  transform: translateY(-1px);
+}
+.portal-home-link:focus-visible {
+  outline: 3px solid #c8f03a;
+  outline-offset: 3px;
+}
+.portal-home-link span {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
 .portal-head {
   text-align: center;
   display: flex;
@@ -468,6 +499,12 @@
   .portal-logo {
     position: static;
     margin-bottom: 1rem;
+  }
+  .portal-home-link {
+    top: 1rem;
+    right: 1rem;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.8rem;
   }
   .staff-card {
     border-radius: 48px;

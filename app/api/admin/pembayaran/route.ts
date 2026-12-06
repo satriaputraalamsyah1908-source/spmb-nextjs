@@ -17,7 +17,7 @@ export async function GET() {
     const [daftar] = await pool.query<RowDataPacket[]>(
       `SELECT p.id, p.akun_id, b.id AS biodata_id, a.nama AS akun_nama,
               COALESCE(b.nama_lengkap, a.nama) AS nama, b.nisn, b.nik, b.jurusan, a.email,
-              p.metode, p.tipe, p.nominal, p.nama_pengirim, p.no_pengirim, p.no_referensi,
+              p.jenis, p.metode, p.tipe, p.nominal, p.nama_pengirim, p.no_pengirim, p.no_referensi,
               DATE_FORMAT(p.tanggal_bayar, '%Y-%m-%d') AS tanggal_bayar,
               p.dibuat_pada, p.bukti_nama_asli, p.status
          FROM pembayaran p

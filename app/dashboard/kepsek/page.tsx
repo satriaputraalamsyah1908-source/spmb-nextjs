@@ -13,12 +13,14 @@ import {
   SchoolArt,
   SearchIcon,
   TrendIcon,
-  UserIcon,
   UsersIcon,
   XCircleIcon,
 } from "../../components/Icons";
+import KepsekAvatar from "../../components/KepsekAvatar";
+import { useKepsekProfil } from "../../lib/useKepsekProfil";
 import { useRoleGuard } from "../../lib/useRoleGuard";
 import "../../styles/dashboard.css";
+import "../../styles/kepsek.css";
 
 // Teks sesuai desain. Ubah di sini kalau namanya mau disamakan.
 const NAMA_WELCOME = "Drs. Budi Santoso";
@@ -44,15 +46,16 @@ function persen(p?: Periode) {
 }
 
 const MENU = [
-  { label: "Dashboard", icon: <HomeIcon size={34} />, active: true },
-  { label: "Data Pendaftar", icon: <UsersIcon size={30} /> },
-  { label: "Laporan", icon: <TrendIcon size={30} /> },
-  { label: "Pengaturan", icon: <GearIcon size={30} /> },
+  { label: "Dashboard", icon: <HomeIcon size={34} />, active: true, href: "/dashboard/kepsek" },
+  { label: "Data Pendaftar", icon: <UsersIcon size={30} />, href: "/dashboard/kepsek/pendaftar" },
+  { label: "Laporan", icon: <TrendIcon size={30} />, href: "/dashboard/kepsek/laporan" },
+  { label: "Pengaturan", icon: <GearIcon size={30} />, href: "/dashboard/kepsek/pengaturan" },
 ];
 
 export default function DashboardKepsekPage() {
   const router = useRouter();
   const { session, logout } = useRoleGuard("kepsek");
+  const profil = useKepsekProfil(!!session, logout);
   const [data, setData] = useState<Ringkasan | null>(null);
   const [error, setError] = useState("");
 
@@ -95,21 +98,26 @@ export default function DashboardKepsekPage() {
   };
   const sudahVerif = d.terverifikasi + d.lolos;
   const CARDS = [
-    { label: "Total Pendaftar", value: d.total, p: persen(d.periode.total), bg: "#7aaf6e", icon: <UsersIcon size={52} />, ic: "#0d5a14" },
-    { label: "Sudah Terverifikasi", value: sudahVerif, p: persen(d.periode.terverifikasi), bg: "#8fb455", icon: <CheckCircleIcon size={50} />, ic: "#6cc04a" },
-    { label: "Dalam Proses", value: d.terdaftar, p: persen(d.periode.proses), bg: "#47b2b0", icon: <ClockIcon size={50} />, ic: "#1f6f86" },
-    { label: "Ditolak", value: d.ditolak, p: persen(d.periode.ditolak), bg: "#b86a4b", icon: <XCircleIcon size={50} />, ic: "#d23a3a" },
+    { label: "Total Pendaftar", value: d.total, p: persen(d.periode.total), bg: "#9fc5a6", icon: <UsersIcon size={52} />, ic: "#1e5a3a" },
+    { label: "Sudah Terverifikasi", value: sudahVerif, p: persen(d.periode.terverifikasi), bg: "#8fb99d", icon: <CheckCircleIcon size={50} />, ic: "#1e5a3a" },
+    { label: "Dalam Proses", value: d.terdaftar, p: persen(d.periode.proses), bg: "#a8cdaa", icon: <ClockIcon size={50} />, ic: "#1e5a3a" },
+    { label: "Ditolak", value: d.ditolak, p: persen(d.periode.ditolak), bg: "#7aaf8a", icon: <XCircleIcon size={50} />, ic: "#1e5a3a" },
   ];
   const puncak = Math.max(...d.harian.map((h) => h.value), 0);
   const maxY = Math.max(5, Math.ceil(puncak / 5) * 5);
 
   return (
-    <div className="kp">
+    <div className="kp kp-kepsek">
       <aside className="kp-side">
         <div className="kp-logo">SPMB</div>
         <nav className="kp-nav">
           {MENU.map((m) => (
-            <button key={m.label} type="button" className={m.active ? "active" : ""}>
+            <button
+              key={m.label}
+              type="button"
+              className={m.active ? "active" : ""}
+              onClick={() => m.href && !m.active && router.push(m.href)}
+            >
               {m.icon}
               <span>{m.label}</span>
             </button>
@@ -129,11 +137,11 @@ export default function DashboardKepsekPage() {
           </label>
           <div className="kp-profile">
             <span className="kp-avatar">
-              <UserIcon size={36} />
+              <KepsekAvatar foto={profil?.foto} v={profil?.v} />
             </span>
             <div>
-              <strong>{NAMA_HEADER}</strong>
-              <small>Kepala Sekolah</small>
+              <strong>{profil?.nama ?? NAMA_HEADER}</strong>
+              <small>{profil?.jabatan ?? "Kepala Sekolah"}</small>
             </div>
           </div>
         </div>
@@ -147,7 +155,7 @@ export default function DashboardKepsekPage() {
         <div className="kp-welcome">
           <div>
             <p className="kp-hi">Selamat Datang.</p>
-            <h1>{NAMA_WELCOME}</h1>
+            <h1>{profil?.nama ?? NAMA_WELCOME}</h1>
             <p className="kp-desc">
               Pantau perkembangan pemdaftaran siswa baru dengan mudah dan cepat melalui dashboard
               ini.

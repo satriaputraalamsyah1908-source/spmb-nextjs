@@ -138,7 +138,7 @@ export function LineChart({ points, max = 100 }: { points: { label: string; valu
         points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")}
       />
       {points.map((p, i) => (
-        <g key={p.label}>
+        <g key={`${i}-${p.label}`}>
           <circle cx={x(i)} cy={y(p.value)} r="10" fill="#0a4a0a">
             <title>{`${p.label}: ${p.value}`}</title>
           </circle>

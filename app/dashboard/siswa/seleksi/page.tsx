@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LockIcon } from "../../../components/FormIcons";
+import { LockKeyhole } from "lucide-react";
 import { UserIcon } from "../../../components/Icons";
 import SiswaSidebar from "../../../components/SiswaSidebar";
 import { useRoleGuard } from "../../../lib/useRoleGuard";
@@ -167,21 +167,21 @@ export default function SeleksiPage() {
   /* ----- Hasil ----- */
   if (state.tipe === "hasil") {
     return (
-      <div className="bd">
+      <div className="bd seleksi-page">
         <SiswaSidebar active="seleksi" lunas onLogout={logout} />
         <main className="bd-main">
           {chip}
           <section className="sel-result">
             <h1>Seleksi Selesai</h1>
-            <p>Jawabanmu sudah tersimpan dan dinilai.</p>
+            <p>Jawaban Anda telah tersimpan dan dinilai.</p>
             <div className="sel-score">
               <b>{String(state.hasil.nilai).replace(".", ",")}</b>
-              <span>Nilai kamu</span>
+              <span>Nilai tes</span>
             </div>
             <p className="sel-benar">
-              {state.hasil.benar} dari {state.hasil.total} soal dijawab benar
+              {state.hasil.benar} dari {state.hasil.total} soal dijawab dengan benar
             </p>
-            <p className="sel-note">Peringkat dan keputusan akhir diumumkan panitia melalui menu Hasil Seleksi.</p>
+            <p className="sel-note">Peringkat dan keputusan akhir akan diumumkan panitia melalui menu Hasil Seleksi.</p>
             <button type="button" className="pay-btn" onClick={() => router.push("/dashboard/siswa/hasil")}>
               Lihat Hasil Seleksi
             </button>
@@ -192,7 +192,7 @@ export default function SeleksiPage() {
   }
 
   return (
-    <div className="bd">
+    <div className="bd seleksi-page">
       <SiswaSidebar active="seleksi" lunas={lunas} onLogout={logout} />
 
       <main className="bd-main">
@@ -205,18 +205,18 @@ export default function SeleksiPage() {
                 <path d="M15 2v5h5M8 12h8M8 16h8M8 20h4" />
               </svg>
               <div>
-                <h1>Seleksi Penerimaan Murid Baru(SPMB)</h1>
-                <p>Kerjakan soal dengan jujur dan teliti. Waktu akan berjalan selama ujian berlangsung</p>
+                <h1>Tes Seleksi SPMB</h1>
+                <p>Kerjakan setiap soal dengan cermat. Waktu pengerjaan dimulai saat tes berlangsung.</p>
               </div>
             </section>
 
             <section className="sel-info">
               <div>
-                <small>Mata Pelajaran</small>
+                <small>Materi tes</small>
                 <b>Campuran</b>
               </div>
               <div>
-                <small>Waktu Pengerjaan</small>
+                <small>Waktu pengerjaan</small>
                 <b>120 Menit</b>
               </div>
               <div>
@@ -272,20 +272,23 @@ export default function SeleksiPage() {
             {/* ---- Kunci: belum bayar ---- */}
             {kunci && (
               <div className="sel-lock">
-                <LockIcon size={300} className="sel-lock-ico" />
+                <LockKeyhole size={64} strokeWidth={1.8} className="sel-lock-ico" />
                 <div className="sel-lock-pill">
                   {state.tipe === "kunci" && state.pembayaran === "menunggu" ? (
                     <>
                       <b>Menunggu Verifikasi</b>
                       <span>
-                        Admin sedang memeriksa <Link href="/dashboard/siswa/pembayaran">Pembayaran</Link> kamu
+                        Panitia sedang memeriksa bukti biaya tes pada <Link href="/dashboard/siswa/biodata">formulir</Link> Anda.
                       </span>
                     </>
                   ) : (
                     <>
-                      <b>Selesaikan Pembayaran</b>
+                      <b>Lengkapi Formulir</b>
                       <span>
-                        Disini! <Link href="/dashboard/siswa/pembayaran">Pembayaran</Link>
+                        {state.tipe === "kunci" && state.pembayaran === "ditolak"
+                          ? "Bukti biaya tes ditolak. Unggah ulang bukti pada "
+                          : "Isi formulir dan unggah bukti biaya tes pada "}
+                        <Link href="/dashboard/siswa/biodata">Formulir Pendaftaran</Link> untuk melanjutkan.
                       </span>
                     </>
                   )}
@@ -306,7 +309,7 @@ export default function SeleksiPage() {
                   </svg>
                 </span>
                 <div>
-                  <small>Sisa Waktu</small>
+                  <small>Sisa waktu</small>
                   <b>{fmt(ujian ? sisa : DURASI_DEFAULT)}</b>
                 </div>
               </div>
@@ -343,8 +346,8 @@ export default function SeleksiPage() {
             <div className="sel-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
               <h2>Kirim jawaban sekarang?</h2>
               <p>
-                Kamu sudah menjawab <b>{terjawab}</b> dari <b>{total}</b> soal.
-                {terjawab < total && " Soal yang kosong akan dianggap salah."} Setelah dikirim, jawaban tidak bisa diubah.
+                Anda telah menjawab <b>{terjawab}</b> dari <b>{total}</b> soal.
+                {terjawab < total && " Soal yang belum dijawab akan dianggap salah."} Setelah dikirim, jawaban tidak dapat diubah.
               </p>
               {warn && <p className="bd-msg error">{warn}</p>}
               <div>

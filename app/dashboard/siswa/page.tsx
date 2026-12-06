@@ -1,14 +1,26 @@
 "use client";
 
+import { FORMULIR_KOSONG, cekFormulir, type Formulir } from "../../lib/validasi";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Check, ClipboardList, Clock3, FileText, Home, LockKeyhole, Search, UserRound } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  ClipboardList,
+  Clock3,
+  FileText,
+  Home,
+  Search,
+  UserRound,
+  WalletCards,
+} from "lucide-react";
 import {
   LogoutIcon,
 } from "../../components/Icons";
 import Pengumuman from "../../components/Pengumuman";
 import { useRoleGuard } from "../../lib/useRoleGuard";
 import "../../styles/dashboard.css";
+import "../../styles/selamat.css";
 
 type Info = { status: "terdaftar" | "terverifikasi" | "lolos"; jurusan: string } | null;
 
@@ -20,9 +32,10 @@ const STATUS_TEXT = {
 
 const MENU = [
   { label: "Dashboard", icon: <Home size={25} fill="currentColor" />, active: true },
-  { label: "Biodata", icon: <UserRound size={24} />, href: "/dashboard/siswa/biodata" },
-  { label: "Seleksi", icon: <ClipboardList size={24} />, locked: true },
-  { label: "Hasil Seleksi", icon: <ClipboardList size={24} /> },
+  { label: "Data Pendaftaran", icon: <FileText size={24} />, href: "/dashboard/siswa/biodata" },
+  { label: "Seleksi", icon: <ClipboardList size={24} />, href: "/dashboard/siswa/seleksi" },
+  { label: "Pembayaran", icon: <WalletCards size={24} />, href: "/dashboard/siswa/pembayaran" },
+  { label: "Hasil Seleksi", icon: <BadgeCheck size={24} />, href: "/dashboard/siswa/hasil" },
 ];
 
 export default function DashboardSiswaPage() {
@@ -30,6 +43,9 @@ export default function DashboardSiswaPage() {
   const { session, logout } = useRoleGuard("siswa");
   const [info, setInfo] = useState<Info>(null);
   const [loaded, setLoaded] = useState(false);
+  const [statusPembayaran, setStatusPembayaran] = useState("belum");
+  const [bolehBayar, setBolehBayar] = useState(false);
+  const [formulirLengkap, setFormulirLengkap] = useState(false);
 
   // Ambil status pendaftaran dari database
   useEffect(() => {
@@ -45,6 +61,9 @@ export default function DashboardSiswaPage() {
         const data = await res.json();
         if (!batal && res.ok && data.biodata) {
           setInfo({ status: data.biodata.status, jurusan: data.biodata.jurusan });
+          const f = { ...FORMULIR_KOSONG } as Formulir;
+          for (const k of Object.keys(FORMULIR_KOSONG) as (keyof Formulir)[]) f[k] = data.biodata[k] ?? "";
+          setFormulirLengkap(Object.keys(cekFormulir(f)).length === 0);
         }
       } catch {
         /* dashboard tetap tampil walau database belum bisa dihubungi */
@@ -56,6 +75,26 @@ export default function DashboardSiswaPage() {
       batal = true;
     };
   }, [session, router]);
+
+  useEffect(() => {
+    if (!session) return;
+    let batal = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/pembayaran", { cache: "no-store" });
+        const data = await res.json();
+        if (!batal && res.ok) {
+          setStatusPembayaran(data.status || "belum");
+          setBolehBayar(Boolean(data.boleh_bayar));
+        }
+      } catch {
+        /* status pembayaran tetap menunjukkan kondisi awal */
+      }
+    })();
+    return () => {
+      batal = true;
+    };
+  }, [session]);
 
   if (!session) return null;
 
@@ -82,20 +121,22 @@ export default function DashboardSiswaPage() {
   ];
 
   return (
-    <div className="kp">
+    <div className="kp siswa-dashboard">
       <aside className="kp-side">
-        <div className="kp-logo">SPMB</div>
+        <div className="kp-logo">
+          <span>SPMB</span>
+          <small>Sistem Penerimaan<br />Murid Baru</small>
+        </div>
         <nav className="kp-nav">
           {MENU.map((m) => (
             <button
               key={m.label}
               type="button"
-              className={`${m.active ? "active" : ""}${m.locked ? " locked" : ""}`}
+              className={m.active ? "active" : ""}
               onClick={() => m.href && router.push(m.href)}
             >
               {m.icon}
               <span>{m.label}</span>
-              {m.locked && <LockKeyhole size={22} aria-label="Belum dibuka" />}
             </button>
           ))}
           <button type="button" onClick={logout} className="kp-out">
@@ -123,16 +164,35 @@ export default function DashboardSiswaPage() {
         </div>
 
         <header className="kp-welcome">
-          <h1>Halo, {session.nama}</h1>
-          <p>Selamat datang di halaman dashboard Sistem Penerimaan Murid Baru (SPMB)</p>
-          <p>Pantau terus status pendaftaran dan pastikan data sudah lengkap dan benar</p>
+          <span className="kp-welcome-avatar"><UserRound size={38} fill="currentColor" /></span>
+          <div>
+            <h1>Halo, {session.nama}!</h1>
+            <p>Selamat datang di dashboard SPMB. Pantau status pendaftaran Anda di sini.</p>
+          </div>
         </header>
+
+        {info?.status === "lolos" && bolehBayar && statusPembayaran === "terverifikasi" && (
+          <section className="slm-box" role="status">
+            <span className="slm-ico"><BadgeCheck size={30} /></span>
+            <div>
+              <h2>Selamat, {session.nama}! Kamu diterima di SMK Citra Negara</h2>
+              <p>
+                Seluruh tahapan seleksi dan pembayaran biaya jurusan <b>{info.jurusan}</b> sudah selesai. Silakan datang ke sekolah untuk:
+              </p>
+              <ol>
+                <li>Verifikasi berkas pendaftaran (bawa dokumen asli: ijazah/SKL, kartu keluarga, dan KTP/akta lahir).</li>
+                <li>Mengambil seragam sekolah.</li>
+              </ol>
+              <small>Bawa bukti pembayaran dan kartu identitasmu. Jadwal dan waktu kedatangan mengikuti pengumuman dari panitia.</small>
+            </div>
+          </section>
+        )}
 
         <div className="kp-cards">
           <article className="kp-card kp-card-biodata">
             <UserRound size={44} />
             <h2>Data Diri</h2>
-            <p><span className="kp-check"><Check size={16} /></span>{info ? "Lengkap" : "Belum Lengkap"}</p>
+            <p><span className="kp-check"><Check size={16} /></span>{info && formulirLengkap ? "Lengkap" : "Belum Lengkap"}</p>
           </article>
           <article className="kp-card kp-card-dokumen">
             <FileText size={42} />
@@ -144,6 +204,13 @@ export default function DashboardSiswaPage() {
             <h2>Status Pendaftaran</h2>
             <p><span className="kp-check"><Check size={16} /></span>
               {!loaded ? "Memuat..." : status ? STATUS_TEXT[status] : "Belum lengkap"}
+            </p>
+          </article>
+          <article className="kp-card kp-card-pembayaran">
+            <WalletCards size={42} />
+            <h2>Pembayaran</h2>
+            <p><span className="kp-check"><Check size={16} /></span>
+              {statusPembayaran === "terverifikasi" ? "Lunas" : statusPembayaran === "menunggu" ? "Diproses" : bolehBayar ? "Belum Lunas" : "Belum tersedia"}
             </p>
           </article>
           <article className="kp-card kp-card-hasil">

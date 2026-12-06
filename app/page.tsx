@@ -46,7 +46,7 @@ export default function Home() {
       <section className="hero-content">
         <Image
           src={IMAGES.logo}
-          alt="Logo SMA Citra Negara"
+          alt="Logo SMK Citra Negara"
           width={110}
           height={110}
           unoptimized

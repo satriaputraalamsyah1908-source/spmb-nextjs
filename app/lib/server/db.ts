@@ -67,8 +67,9 @@ async function init(): Promise<Pool> {
     CREATE TABLE IF NOT EXISTS pembayaran (
       id INT UNSIGNED NOT NULL AUTO_INCREMENT,
       akun_id INT UNSIGNED NOT NULL,
+      jenis ENUM('tes','jurusan') NOT NULL DEFAULT 'tes',
       metode VARCHAR(20) NOT NULL,
-      tipe ENUM('bank','ewallet') NOT NULL,
+      tipe ENUM('bank','ewallet','qris') NOT NULL,
       nominal INT UNSIGNED NOT NULL,
       nama_pengirim VARCHAR(100) NOT NULL,
       no_pengirim VARCHAR(30) NOT NULL,
@@ -79,7 +80,7 @@ async function init(): Promise<Pool> {
       status ENUM('menunggu','terverifikasi','ditolak') NOT NULL DEFAULT 'menunggu',
       dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
-      UNIQUE KEY uq_bayar_akun (akun_id),
+      UNIQUE KEY uq_bayar_akun_jenis (akun_id, jenis),
       CONSTRAINT fk_bayar_akun FOREIGN KEY (akun_id) REFERENCES akun_siswa (id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
@@ -123,6 +124,37 @@ async function init(): Promise<Pool> {
       PRIMARY KEY (id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  // Pengaturan Kepala Sekolah (satu baris, id = 1) dan pengaturan sistem pendaftaran (satu baris)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pengaturan_kepsek (
+      id TINYINT UNSIGNED NOT NULL,
+      nama VARCHAR(100) NOT NULL DEFAULT 'Drs. Yanto Santoso',
+      nip VARCHAR(30) NOT NULL DEFAULT '',
+      jabatan VARCHAR(60) NOT NULL DEFAULT 'Kepala Sekolah',
+      email VARCHAR(150) NOT NULL DEFAULT 'kepsek@gmail.com',
+      password_hash VARCHAR(255) NULL,
+      foto_file VARCHAR(255) NULL,
+      logout_menit INT NOT NULL DEFAULT 30,
+      aktif TINYINT(1) NOT NULL DEFAULT 1,
+      notif_pendaftar TINYINT(1) NOT NULL DEFAULT 1,
+      notif_bayar TINYINT(1) NOT NULL DEFAULT 1,
+      login_terakhir DATETIME NULL,
+      diubah_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  await pool.query("INSERT IGNORE INTO pengaturan_kepsek (id) VALUES (1)");
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pengaturan_sistem (
+      id TINYINT UNSIGNED NOT NULL,
+      periode_mulai DATE NULL,
+      periode_selesai DATE NULL,
+      maks_peserta INT NULL,
+      diubah_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  await pool.query("INSERT IGNORE INTO pengaturan_sistem (id) VALUES (1)");
   // Soal awal dimasukkan sekali saja kalau tabelnya masih kosong
   const [jmlSoal] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM soal_tes");
   if (Number(jmlSoal[0].n) === 0) {
@@ -171,20 +203,61 @@ async function init(): Promise<Pool> {
     );
   }
 
+  // Tambah tipe 'qris' pada tabel pembayaran lama
+  const [tpKol] = await pool.query<RowDataPacket[]>("SHOW COLUMNS FROM pembayaran LIKE 'tipe'");
+  if (!String(tpKol[0]?.Type ?? "").includes("qris")) {
+    await pool.query("ALTER TABLE pembayaran MODIFY tipe ENUM('bank','ewallet','qris') NOT NULL");
+  }
+
+  // Pembayaran lama (satu per siswa) = biaya tes seleksi. Tambah kolom "jenis" supaya satu siswa bisa
+  // punya dua pembayaran: biaya tes (di formulir) dan biaya jurusan (setelah lulus).
+  const [jenisKol] = await pool.query<RowDataPacket[]>("SHOW COLUMNS FROM pembayaran LIKE 'jenis'");
+  if (jenisKol.length === 0) {
+    await pool.query("ALTER TABLE pembayaran ADD COLUMN jenis ENUM('tes','jurusan') NOT NULL DEFAULT 'tes' AFTER akun_id");
+    await pool.query("ALTER TABLE pembayaran ADD UNIQUE KEY uq_bayar_akun_jenis (akun_id, jenis)");
+    await pool.query("ALTER TABLE pembayaran DROP INDEX uq_bayar_akun");
+  }
+
+  // Formulir pendaftaran lengkap (kolom tambahan di biodata_siswa; boleh kosong untuk data lama)
+  const formulirKol: [string, string][] = [
+    ["jenis_kelamin", "ENUM('L','P') NULL DEFAULT NULL"],
+    ["tempat_lahir", "VARCHAR(60) NULL DEFAULT NULL"],
+    ["tanggal_lahir", "DATE NULL DEFAULT NULL"],
+    ["agama", "VARCHAR(20) NULL DEFAULT NULL"],
+    ["no_hp", "VARCHAR(16) NULL DEFAULT NULL"],
+    ["alamat", "VARCHAR(255) NULL DEFAULT NULL"],
+    ["kelurahan", "VARCHAR(80) NULL DEFAULT NULL"],
+    ["kecamatan", "VARCHAR(80) NULL DEFAULT NULL"],
+    ["kota", "VARCHAR(80) NULL DEFAULT NULL"],
+    ["provinsi", "VARCHAR(80) NULL DEFAULT NULL"],
+    ["kode_pos", "CHAR(5) NULL DEFAULT NULL"],
+    ["asal_sekolah", "VARCHAR(100) NULL DEFAULT NULL"],
+    ["tahun_lulus", "CHAR(4) NULL DEFAULT NULL"],
+    ["nama_ayah", "VARCHAR(100) NULL DEFAULT NULL"],
+    ["pekerjaan_ayah", "VARCHAR(60) NULL DEFAULT NULL"],
+    ["nama_ibu", "VARCHAR(100) NULL DEFAULT NULL"],
+    ["pekerjaan_ibu", "VARCHAR(60) NULL DEFAULT NULL"],
+    ["no_hp_ortu", "VARCHAR(16) NULL DEFAULT NULL"],
+  ];
+  for (const [nama, definisi] of formulirKol) {
+    const [kol] = await pool.query<RowDataPacket[]>("SHOW COLUMNS FROM biodata_siswa LIKE ?", [nama]);
+    if (kol.length === 0) await pool.query(`ALTER TABLE biodata_siswa ADD COLUMN ${nama} ${definisi}`);
+  }
+
   return pool;
 }
 
 // Disimpan di globalThis supaya tidak bikin koneksi baru tiap file di-reload (mode dev).
-const g = globalThis as unknown as { __spmbPool9?: Promise<Pool> };
+const g = globalThis as unknown as { __spmbPool12?: Promise<Pool> };
 
 export function getPool(): Promise<Pool> {
-  if (!g.__spmbPool9) {
-    g.__spmbPool9 = init().catch((e) => {
-      g.__spmbPool9 = undefined; // supaya dicoba lagi di request berikutnya
+  if (!g.__spmbPool12) {
+    g.__spmbPool12 = init().catch((e) => {
+      g.__spmbPool12 = undefined; // supaya dicoba lagi di request berikutnya
       throw e;
     });
   }
-  return g.__spmbPool9;
+  return g.__spmbPool12;
 }
 
 // Ubah error database jadi pesan yang gampang dipahami.

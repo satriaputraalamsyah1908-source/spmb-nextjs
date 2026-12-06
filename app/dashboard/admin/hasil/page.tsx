@@ -315,8 +315,8 @@ export default function HasilSeleksiAdminPage() {
         )}
 
         <div className="hs-stats">
-          <div className="hs-stat" style={{ background: "#ecf7cf" }}>
-            <span className="hs-ico" style={{ background: "#c5ecc0", color: "#1d8a2a" }}>
+          <div className="hs-stat" style={{ background: "#dce9df" }}>
+            <span className="hs-ico" style={{ background: "#c5d8c8", color: "#315b3b" }}>
               <Ikon d="M5 13l4 4L19 7" size={30} />
             </span>
             <div>
@@ -325,7 +325,7 @@ export default function HasilSeleksiAdminPage() {
               <em>dari {r.total} pendaftar</em>
             </div>
           </div>
-          <div className="hs-stat" style={{ background: "#f6d9d3" }}>
+          <div className="hs-stat" style={{ background: "#f1e4e1" }}>
             <span className="hs-ico" style={{ background: "#f9b8b0", color: "#c0392b" }}>
               <Ikon d="M6 6l12 12M18 6L6 18" size={30} />
             </span>
@@ -335,8 +335,8 @@ export default function HasilSeleksiAdminPage() {
               <em>dari {r.total} pendaftar</em>
             </div>
           </div>
-          <div className="hs-stat" style={{ background: "#f2d675" }}>
-            <span className="hs-ico" style={{ background: "#f7e7a4", color: "#b27800" }}>
+          <div className="hs-stat" style={{ background: "#efe9d8" }}>
+            <span className="hs-ico" style={{ background: "#e3d8b8", color: "#806a35" }}>
               <Ikon d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9" size={30} />
             </span>
             <div>
@@ -345,8 +345,8 @@ export default function HasilSeleksiAdminPage() {
               <em>dari {r.total} pendaftar</em>
             </div>
           </div>
-          <div className="hs-stat" style={{ background: "#e6f4e8" }}>
-            <span className="hs-ico" style={{ background: "#f59a00", color: "#fff", borderRadius: 8 }}>
+          <div className="hs-stat" style={{ background: "#d2e2d5" }}>
+            <span className="hs-ico" style={{ background: "#496f54", color: "#fff", borderRadius: 8 }}>
               <UserIcon size={32} />
             </span>
             <div>

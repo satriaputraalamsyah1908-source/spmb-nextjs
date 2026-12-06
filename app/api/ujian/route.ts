@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2";
 import type { Pool } from "mysql2/promise";
 import { dbError, getPool } from "../../lib/server/db";
+import { aksesSiswa } from "../../lib/server/akses";
 import { getSiswaId } from "../../lib/server/session";
 import { DURASI_MS, bacaJawaban, bersihkan, jumlahSoal, selesaikan, soalPublik } from "../../lib/server/ujian";
 
@@ -20,9 +21,9 @@ type Baris = RowDataPacket & {
 const json = (b: unknown, status = 200) => NextResponse.json(b, { status });
 const noSession = () => json({ error: "Sesi habis. Silahkan masuk lagi." }, 401);
 
+// Seleksi terbuka setelah admin memverifikasi bukti biaya tes
 async function sudahBayar(pool: Pool, akunId: number) {
-  const [r] = await pool.execute<RowDataPacket[]>("SELECT id FROM pembayaran WHERE akun_id = ? AND status = 'terverifikasi'", [akunId]);
-  return r.length > 0;
+  return (await aksesSiswa(pool, akunId)).seleksiTerbuka;
 }
 async function ambil(pool: Pool, akunId: number) {
   const [r] = await pool.execute<Baris[]>("SELECT * FROM ujian_siswa WHERE akun_id = ?", [akunId]);
@@ -56,8 +57,8 @@ export async function GET(req: Request) {
   try {
     const pool = await getPool();
     if (!(await sudahBayar(pool, akunId))) {
-      const [p] = await pool.execute<RowDataPacket[]>("SELECT status FROM pembayaran WHERE akun_id = ?", [akunId]);
-      return json({ terkunci: true, pembayaran: p[0]?.status ?? "belum", total: await jumlahSoal(pool) });
+      const a = await aksesSiswa(pool, akunId);
+      return json({ terkunci: true, pembayaran: a.tes, formulir: a.biodata, total: await jumlahSoal(pool) });
     }
 
     let b = await ambil(pool, akunId);
@@ -104,7 +105,7 @@ export async function PUT(req: Request) {
 
   try {
     const pool = await getPool();
-    if (!(await sudahBayar(pool, akunId))) return json({ error: "Selesaikan pembayaran dulu." }, 403);
+    if (!(await sudahBayar(pool, akunId))) return json({ error: "Lengkapi formulir pendaftaran dulu." }, 403);
     let b = await ambil(pool, akunId);
     if (!b) return json({ error: "Ujian belum dimulai." }, 400);
     b = await tutupKalauHabis(pool, akunId, b);
@@ -134,7 +135,7 @@ export async function POST(req: Request) {
 
   try {
     const pool = await getPool();
-    if (!(await sudahBayar(pool, akunId))) return json({ error: "Selesaikan pembayaran dulu." }, 403);
+    if (!(await sudahBayar(pool, akunId))) return json({ error: "Lengkapi formulir pendaftaran dulu." }, 403);
     const b = await ambil(pool, akunId);
     if (!b) return json({ error: "Ujian belum dimulai." }, 400);
     if (b.selesai_ms !== null) return json(hasil(b));

@@ -12,7 +12,7 @@ import {
   SearchIcon,
   UserIcon,
 } from "../../../components/Icons";
-import { METODE, rupiah } from "../../../lib/pembayaran";
+import { METODE, NAMA_TIPE, rupiah } from "../../../lib/pembayaran";
 import { IJAZAH_MAX, JURUSAN, cekIjazah, cekJurusan, cekNama, cekNik, cekNisn } from "../../../lib/validasi";
 import { useRoleGuard } from "../../../lib/useRoleGuard";
 import "../../../styles/dashboard.css";
@@ -40,8 +40,9 @@ type Bayar = {
   nik: string | null;
   jurusan: string | null;
   email: string;
+  jenis?: "tes" | "jurusan";
   metode: string;
-  tipe: "bank" | "ewallet";
+  tipe: "bank" | "ewallet" | "qris";
   nominal: number;
   nama_pengirim: string;
   no_pengirim: string;
@@ -94,7 +95,7 @@ function jam(iso: string) {
 }
 const namaMetode = (b: Bayar) => {
   const m = METODE.find((x) => x.id === b.metode);
-  return `${b.tipe === "bank" ? "Transfer Bank" : "E-Wallet"}(${m?.nama ?? b.metode})`;
+  return `${b.jenis === "jurusan" ? "Biaya Jurusan - " : "Biaya Tes - "}${NAMA_TIPE[b.tipe] ?? b.tipe}(${m?.nama ?? b.metode})`;
 };
 const adaGambar = (nama: string) => /\.(jpe?g|png)$/i.test(nama);
 
@@ -395,29 +396,29 @@ export default function VerifikasiAdminPage() {
         )}
 
         <div className="adm-stats pd-stats vf-stats">
-          <div className="stat" style={{ background: "#e6f4e8" }}>
-            <span className="stat-icon" style={{ background: "#f59a00", color: "#fff", borderRadius: 4 }}>
+          <div className="stat" style={{ background: "#d2e2d5" }}>
+            <span className="stat-icon" style={{ background: "#496f54", color: "#fff", borderRadius: 4 }}>
               <UserIcon size={52} />
             </span>
             <b>{kartu[0]}</b>
             <span>{label[0]}</span>
           </div>
-          <div className="stat" style={{ background: "#ecf7cf" }}>
-            <span className="stat-icon" style={{ color: "#7bc418" }}>
+          <div className="stat" style={{ background: "#c7dbc9" }}>
+            <span className="stat-icon" style={{ color: "#496f54" }}>
               <CheckCircleIcon size={64} />
             </span>
             <b>{kartu[1]}</b>
             <span>{label[1]}</span>
           </div>
-          <div className="stat" style={{ background: "#eedfcf" }}>
-            <span className="stat-icon" style={{ color: "#2a7de1" }}>
+          <div className="stat" style={{ background: "#dce9df" }}>
+            <span className="stat-icon" style={{ color: "#607f68" }}>
               <FileIcon size={64} />
             </span>
             <b>{kartu[2]}</b>
             <span>{label[2]}</span>
           </div>
-          <div className="stat" style={{ background: "#f2d675" }}>
-            <span className="stat-icon" style={{ color: "#c98a2a" }}>
+          <div className="stat" style={{ background: "#cfe1d3" }}>
+            <span className="stat-icon" style={{ color: "#718a59" }}>
               <ClockIcon size={64} />
             </span>
             <b>{kartu[3]}</b>
@@ -722,7 +723,7 @@ export default function VerifikasiAdminPage() {
               <dt>Nama Pengirim</dt>
               <dd>{selBayar.nama_pengirim}</dd>
               <dt>{selBayar.tipe === "bank" ? "Nomor Rekening" : "Nomor HP"}</dt>
-              <dd>{mask(selBayar.no_pengirim)}</dd>
+              <dd>{selBayar.no_pengirim ? mask(selBayar.no_pengirim) : "-"}</dd>
               <dt>Jumlah</dt>
               <dd>{rupiah(selBayar.nominal)}</dd>
               <dt>Tanggal Pembayaran</dt>

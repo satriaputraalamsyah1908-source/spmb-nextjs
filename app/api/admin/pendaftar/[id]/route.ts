@@ -2,7 +2,7 @@ import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
-import { cekIjazah, cekJurusan, cekNama, cekNik, cekNisn } from "../../../../lib/validasi";
+import { FORMULIR_KOSONG, cekFormulir, cekIjazah, cekJurusan, cekNama, cekNik, cekNisn, type Formulir } from "../../../../lib/validasi";
 import { dbError, getPool } from "../../../../lib/server/db";
 import { getStaffRole } from "../../../../lib/server/session";
 
@@ -83,6 +83,32 @@ async function idDari(ctx: { params: Promise<{ id: string }> }) {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
+const FKEYS = Object.keys(FORMULIR_KOSONG) as (keyof Formulir)[];
+
+// Admin melihat isi formulir lengkap + bukti biaya tes.
+export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  if ((await getStaffRole()) !== "admin") return noAdmin();
+  const idNum = await idDari(ctx);
+  if (!idNum) return bad("ID tidak valid.");
+  try {
+    const pool = await getPool();
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      `SELECT b.id, b.akun_id, b.nama_lengkap AS nama, b.jurusan, b.nik, b.nisn, b.ijazah_nama_asli,
+              ${FKEYS.map((k) => (k === "tanggal_lahir" ? "DATE_FORMAT(b.tanggal_lahir, '%Y-%m-%d') AS tanggal_lahir" : `b.${k}`)).join(", ")}
+         FROM biodata_siswa b WHERE b.id = ?`,
+      [idNum]
+    );
+    if (!rows[0]) return bad("Pendaftar tidak ditemukan.", 404);
+    const [bayar] = await pool.execute<RowDataPacket[]>(
+      "SELECT id, jenis, metode, tipe, nominal, nama_pengirim, no_pengirim, no_referensi, tanggal_bayar, status FROM pembayaran WHERE akun_id = ? AND jenis = 'tes'",
+      [rows[0].akun_id]
+    );
+    return NextResponse.json({ formulir: rows[0], pembayaranTes: bayar[0] ?? null });
+  } catch (e) {
+    return dbError(e);
+  }
+}
+
 export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }) {
   if ((await getStaffRole()) !== "admin") return noAdmin();
   const idNum = await idDari(ctx);
@@ -100,6 +126,17 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   const nisn = String(form.get("nisn") ?? "").trim();
   const err = cekNama(nama) || cekJurusan(jurusan) || cekNik(nik) || cekNisn(nisn);
   if (err) return bad(err);
+
+  // Kolom formulir lengkap (opsional: hanya diproses kalau dikirim)
+  let fv: Formulir | null = null;
+  if (form.has("jenis_kelamin")) {
+    fv = { ...FORMULIR_KOSONG };
+    for (const k of FKEYS) fv[k] = String(form.get(k) ?? "").trim();
+    const fe = Object.values(cekFormulir(fv))[0];
+    if (fe) return bad(fe);
+  }
+  const fSet = fv ? ", " + FKEYS.map((k) => `${k} = ?`).join(", ") : "";
+  const fVal = fv ? FKEYS.map((k) => (fv![k] === "" ? null : fv![k])) : [];
 
   const raw = form.get("ijazah");
   const file = raw instanceof File && raw.size > 0 ? raw : null;
@@ -126,15 +163,15 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
       await writeFile(newPath, Buffer.from(await file.arrayBuffer()));
       await pool.execute(
         `UPDATE biodata_siswa
-            SET nama_lengkap = ?, jurusan = ?, nik = ?, nisn = ?, ijazah_file = ?, ijazah_nama_asli = ?
+            SET nama_lengkap = ?, jurusan = ?, nik = ?, nisn = ?, ijazah_file = ?, ijazah_nama_asli = ?${fSet}
           WHERE id = ?`,
-        [nama, jurusan, nik, nisn, fileName, file.name.slice(-200), idNum]
+        [nama, jurusan, nik, nisn, fileName, file.name.slice(-200), ...fVal, idNum]
       );
       await unlink(path.join(DIR, path.basename(String(old.ijazah_file)))).catch(() => {});
     } else {
       await pool.execute(
-        "UPDATE biodata_siswa SET nama_lengkap = ?, jurusan = ?, nik = ?, nisn = ? WHERE id = ?",
-        [nama, jurusan, nik, nisn, idNum]
+        `UPDATE biodata_siswa SET nama_lengkap = ?, jurusan = ?, nik = ?, nisn = ?${fSet} WHERE id = ?`,
+        [nama, jurusan, nik, nisn, ...fVal, idNum]
       );
     }
     return NextResponse.json({ ok: true });

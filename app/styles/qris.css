@@ -1,0 +1,20 @@
+/* ---------- QRIS ---------- */
+.pay-qris {
+  justify-items: center;
+  text-align: center;
+}
+.pay-qris .pay-qr {
+  width: min(100%, 300px);
+  height: auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  margin: 0.4rem 0;
+}
+.pay-qris .pay-qr-unduh {
+  background: #2f7a2f;
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.25rem 1rem;
+  font-size: 0.95rem;
+}

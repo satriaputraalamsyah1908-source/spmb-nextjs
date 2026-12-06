@@ -1,0 +1,17 @@
+.fa-wrap { margin: 0 0 1.2rem; }
+.fa-box { border: 1px solid #c9d6cc; border-radius: 12px; padding: 0.9rem 1rem; background: #f7faf8; text-align: left; }
+.fa-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.fa-head > div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fa-head h3 { margin: 0; font-size: 1.05rem; }
+.fa-box h4 { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: #17613d; border-top: 1px solid #dde6df; padding-top: 0.6rem; }
+.fa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 1rem; margin: 0; }
+.fa-grid > div { min-width: 0; }
+.fa-grid .fa-full { grid-column: 1 / -1; }
+.fa-grid dt { font-size: 0.75rem; color: #5b6b61; }
+.fa-grid dd { margin: 0; font-size: 0.9rem; word-break: break-word; }
+.fa-grid input, .fa-grid select { width: 100%; padding: 0.3rem 0.45rem; border: 1px solid #aaa; border-radius: 8px; font: inherit; }
+.fa-msg { margin: 0.4rem 0; padding: 0.4rem 0.7rem; border-radius: 8px; font-size: 0.85rem; }
+.fa-msg.ok { background: #dff3e5; color: #17613d; }
+.fa-msg.err { background: #fbe4e1; color: #a02d20; }
+.fa-note { font-size: 0.78rem; color: #5b6b61; margin: 0.4rem 0 0; }
+@media (max-width: 600px) { .fa-grid { grid-template-columns: 1fr; } }

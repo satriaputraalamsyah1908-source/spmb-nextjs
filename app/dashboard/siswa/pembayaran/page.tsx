@@ -21,14 +21,17 @@ import {
 import { useRoleGuard } from "../../../lib/useRoleGuard";
 import "../../../styles/biodata.css";
 import "../../../styles/siswa.css";
+import "../../../styles/qris.css";
 
 type Info = {
-  biaya: number;
+  biaya: number; // biaya jurusan
+  boleh_bayar?: boolean; // true setelah dinyatakan lulus
+  hasil?: string | null;
   jenis: string;
   biodata: { nama: string; nisn: string; jurusan: string } | null;
   lunas: boolean;
   status: "belum" | "menunggu" | "terverifikasi" | "ditolak";
-  pembayaran: { metode: string; tipe: "bank" | "ewallet"; nominal: number; tanggal_bayar: string; dibuat_pada: string } | null;
+  pembayaran: { metode: string; tipe: "bank" | "ewallet" | "qris"; nominal: number; tanggal_bayar: string; dibuat_pada: string } | null;
 };
 type Form = { nama: string; no: string; ref: string; tgl: string };
 type Key = keyof Form | "bukti";
@@ -161,7 +164,7 @@ export default function PembayaranPage() {
     setSubmitted(true);
     setMsg(null);
     if (Object.keys(errors).length > 0) {
-      setMsg({ type: "error", text: "Lengkapi semua data konfirmasi dengan benar dulu ya." });
+      setMsg({ type: "error", text: "Lengkapi seluruh data konfirmasi dengan benar." });
       return;
     }
 
@@ -196,7 +199,7 @@ export default function PembayaranPage() {
           : i
       );
       setPilih(null);
-      setMsg({ type: "ok", text: "Konfirmasi pembayaran terkirim. Admin akan memeriksa bukti kamu, soal seleksi terbuka setelah pembayaran diverifikasi." });
+      setMsg({ type: "ok", text: "Konfirmasi pembayaran berhasil dikirim. Panitia akan memeriksa bukti pembayaran Anda. Tes seleksi dapat diakses setelah pembayaran diverifikasi." });
     } catch {
       setMsg({ type: "error", text: "Gagal memproses pembayaran. Pastikan MySQL di Laragon sudah Start." });
     } finally {
@@ -206,8 +209,10 @@ export default function PembayaranPage() {
 
   const bank = METODE.filter((m) => m.tipe === "bank");
   const ewallet = METODE.filter((m) => m.tipe === "ewallet");
+  const qris = METODE.filter((m) => m.tipe === "qris");
   const bayar = info?.pembayaran ? METODE.find((m) => m.id === info.pembayaran!.metode) : null;
   const isBank = pilih?.tipe === "bank";
+  const isQris = pilih?.tipe === "qris";
 
   const daftar = (judul: string, sub: string, list: Metode[]) => (
     <div className="pay-group">
@@ -231,8 +236,8 @@ export default function PembayaranPage() {
   );
 
   return (
-    <div className="bd">
-      <SiswaSidebar active="pembayaran" lunas={info ? info.lunas : undefined} onLogout={logout} />
+    <div className="bd pembayaran-page">
+      <SiswaSidebar active="pembayaran" onLogout={logout} />
 
       <main className="bd-main">
         <div className="bd-user">
@@ -246,10 +251,10 @@ export default function PembayaranPage() {
         </div>
 
         <header className="bd-head pay-head">
-          <WalletIcon size={104} />
+          <WalletIcon size={44} />
           <div>
-            <h1>Pembayaran Formulir</h1>
-            <p>Lakukan Pembayaran di sini untuk mengikuti Tes Seleksi</p>
+            <h1>Pembayaran Biaya Jurusan</h1>
+            <p>Biaya jurusan ditagih setelah kamu dinyatakan lulus seleksi.</p>
           </div>
         </header>
 
@@ -264,16 +269,16 @@ export default function PembayaranPage() {
                 <p>Memuat...</p>
               ) : (
                 <>
-                  <p>Nama lengkap: {info.biodata?.nama ?? "-"}</p>
-                  <p>NISN: {info.biodata?.nisn ?? "-"}</p>
-                  <p>Jenis Pendaftaran: {info.jenis}</p>
-                  <p>Jurusan: {info.biodata?.jurusan ?? "-"}</p>
-                  <p>Biaya Formulir: {String(info.biaya).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</p>
+                  <p><span>Nama lengkap</span><b>{info.biodata?.nama ?? "-"}</b></p>
+                  <p><span>NISN</span><b>{info.biodata?.nisn ?? "-"}</b></p>
+                  <p><span>Jenis pendaftaran</span><b>{info.jenis}</b></p>
+                  <p><span>Program pilihan</span><b>{info.biodata?.jurusan ?? "-"}</b></p>
+                  <p><span>Biaya jurusan</span><b>{rupiah(info.biaya)}</b></p>
                 </>
               )}
             </div>
             <div className="pay-total">
-              <span>Total Pembayaran</span>
+              <span>Biaya Jurusan</span>
               <b>{rupiah(info?.biaya ?? 0)}</b>
               {info?.lunas && <em className="pay-lunas">LUNAS</em>}
               {info?.status === "menunggu" && <em className="pay-lunas tunggu">MENUNGGU</em>}
@@ -285,17 +290,27 @@ export default function PembayaranPage() {
             <h2>Pilih Metode Pembayaran</h2>
             {info && !info.biodata ? (
               <div className="pay-warn">
-                <p>Lengkapi Data Diri kamu dulu sebelum melakukan pembayaran.</p>
+                <p>Isi formulir pendaftaran terlebih dahulu.</p>
                 <button type="button" className="pay-btn" onClick={() => router.push("/dashboard/siswa/biodata")}>
-                  Isi Data Diri
+                  Isi Formulir
+                </button>
+              </div>
+            ) : info && !info.boleh_bayar ? (
+              <div className="pay-warn">
+                <h3>Belum Tersedia</h3>
+                <p>
+                  Biaya jurusan hanya ditagih untuk peserta yang dinyatakan <b>lulus</b> seleksi. Selesaikan seleksi dan tunggu pengumuman hasil.
+                </p>
+                <button type="button" className="pay-btn" onClick={() => router.push("/dashboard/siswa/seleksi")}>
+                  Ke Seleksi
                 </button>
               </div>
             ) : info?.status === "menunggu" ? (
               <div className="pay-warn">
                 <h3>Menunggu Verifikasi Admin</h3>
                 <p>
-                  Bukti pembayaran via <b>{bayar?.nama ?? info.pembayaran?.metode}</b> sudah kami terima. Halaman ini
-                  diperbarui otomatis, soal seleksi terbuka begitu admin memverifikasi pembayaranmu.
+                  Bukti pembayaran melalui <b>{bayar?.nama ?? info.pembayaran?.metode}</b> telah kami terima. Status
+                  akan diperbarui otomatis oleh admin.
                 </p>
                 {msg?.type === "ok" && <p className="bd-msg ok">{msg.text}</p>}
               </div>
@@ -303,34 +318,47 @@ export default function PembayaranPage() {
               <div className="pay-done">
                 <h3>Pembayaran Terverifikasi</h3>
                 <p>
-                  Dibayar via <b>{bayar?.nama ?? info.pembayaran.metode}</b> pada {tglIndo(info.pembayaran.tanggal_bayar)}.
+                  Dibayar melalui <b>{bayar?.nama ?? info.pembayaran.metode}</b> pada {tglIndo(info.pembayaran.tanggal_bayar)}.
                 </p>
-                <p>Tes seleksi sudah terbuka dan bisa dikerjakan sekarang.</p>
-                <button type="button" className="pay-btn" onClick={() => router.push("/dashboard/siswa/seleksi")}>
-                  Buka Soal Seleksi
+                <p>Biaya jurusan telah diverifikasi. Selamat! Silakan datang ke sekolah untuk verifikasi berkas dan pengambilan seragam.</p>
+                <button type="button" className="pay-btn" onClick={() => router.push("/dashboard/siswa")}>
+                  Kembali ke Dashboard
                 </button>
               </div>
             ) : (
               <>
                 {info?.status === "ditolak" && (
                   <p className="bd-msg error">
-                    Pembayaran kamu sebelumnya ditolak admin. Periksa kembali data dan bukti, lalu kirim ulang.
+                    Pembayaran sebelumnya belum dapat diverifikasi. Periksa kembali data dan bukti pembayaran, lalu kirim ulang.
                   </p>
                 )}
-                {daftar("Transfer Bank", "Silahkan pilih metode untuk melakukan pembayaran", bank)}
-                {daftar("E-Wallet", "Bayar lewat dompet digital pilihanmu", ewallet)}
+                {daftar("Transfer Bank", "Pilih rekening bank untuk melakukan pembayaran.", bank)}
+                {daftar("E-Wallet", "Bayar menggunakan dompet digital yang tersedia.", ewallet)}
+                {daftar("QRIS", "Pindai kode QR melalui aplikasi bank atau dompet digital.", qris)}
               </>
             )}
           </section>
 
           {/* ---- Formulir konfirmasi ---- */}
-          {pilih && info && !info.lunas && info.status !== "menunggu" && (
+          {pilih && info && info.boleh_bayar && !info.lunas && info.status !== "menunggu" && (
             <form className="pay-card pay-form" onSubmit={konfirmasi} noValidate>
               <h2>Formulir Konfirmasi Pembayaran</h2>
               <p className="pay-sub">
-                Metode: <b>{pilih.nama}</b> ({isBank ? "Transfer Bank" : "E-Wallet"})
+                Metode: <b>{pilih.nama}</b> ({isBank ? "Transfer Bank" : isQris ? "Scan Kode QR" : "E-Wallet"})
               </p>
 
+              {isQris && pilih.qr ? (
+                <div className="pay-tujuan pay-qris">
+                  <small>Pindai kode QRIS menggunakan aplikasi bank atau dompet digital.</small>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pilih.qr} alt="Kode QRIS pembayaran SMK Citra Negara" className="pay-qr" />
+                  <a href={pilih.qr} download="qris-spmb.jpg" className="pay-qr-unduh">Unduh Kode QR</a>
+                  <small>a.n. {pilih.atasNama}</small>
+                  <small>
+                    Nominal tepat: <b>{rupiah(info.biaya)}</b>
+                  </small>
+                </div>
+              ) : (
               <div className="pay-tujuan">
                 <small>{isBank ? `Transfer ke rekening ${pilih.nama}` : `Kirim ke ${pilih.nama}`}</small>
                 <div>
@@ -344,9 +372,10 @@ export default function PembayaranPage() {
                   Nominal tepat: <b>{rupiah(info.biaya)}</b>
                 </small>
               </div>
+              )}
 
               <div className="pay-field">
-                <label htmlFor="p-nama">{isBank ? "Nama Pemilik Rekening Pengirim" : `Nama Akun ${pilih.nama} Pengirim`}</label>
+                <label htmlFor="p-nama">{isBank ? "Nama Pemilik Rekening Pengirim" : isQris ? "Nama Pengirim" : `Nama Akun ${pilih.nama} Pengirim`}</label>
                 <input
                   id="p-nama"
                   type="text"
@@ -359,6 +388,7 @@ export default function PembayaranPage() {
                 {show("nama") && <p className="bd-err">{show("nama")}</p>}
               </div>
 
+              {!isQris && (
               <div className="pay-field">
                 <label htmlFor="p-no">{isBank ? `Nomor Rekening ${pilih.nama} Pengirim` : `Nomor HP ${pilih.nama} Pengirim`}</label>
                 <input
@@ -373,6 +403,7 @@ export default function PembayaranPage() {
                 />
                 {show("no") && <p className="bd-err">{show("no")}</p>}
               </div>
+              )}
 
               <div className="pay-field">
                 <label htmlFor="p-tgl">{isBank ? "Tanggal Transfer" : "Tanggal Pembayaran"}</label>
@@ -414,8 +445,8 @@ export default function PembayaranPage() {
                     </>
                   ) : (
                     <>
-                      <span>Pilih File Bukti (PDF/JPG/PNG)</span>
-                      <small>Maks. {BUKTI_MAX / 1024 / 1024}mb</small>
+                      <span>Pilih bukti pembayaran (PDF, JPG, atau PNG)</span>
+                      <small>Ukuran maksimum {BUKTI_MAX / 1024 / 1024} MB</small>
                     </>
                   )}
                 </label>

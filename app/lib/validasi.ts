@@ -58,3 +58,99 @@ export function cekIjazah(name: string, size: number): string | null {
   if (size > IJAZAH_MAX) return "Ukuran file ijazah maksimal 5 MB.";
   return null;
 }
+
+/* ---------- Formulir pendaftaran (data lengkap) ---------- */
+export const AGAMA = ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu"] as const;
+export const JENIS_KELAMIN = [
+  { v: "L", t: "Laki-laki" },
+  { v: "P", t: "Perempuan" },
+] as const;
+
+export type Formulir = {
+  jenis_kelamin: string;
+  tempat_lahir: string;
+  tanggal_lahir: string;
+  agama: string;
+  no_hp: string;
+  alamat: string;
+  kelurahan: string;
+  kecamatan: string;
+  kota: string;
+  provinsi: string;
+  kode_pos: string;
+  asal_sekolah: string;
+  tahun_lulus: string;
+  nama_ayah: string;
+  pekerjaan_ayah: string;
+  nama_ibu: string;
+  pekerjaan_ibu: string;
+  no_hp_ortu: string;
+};
+export const FORMULIR_KOSONG: Formulir = {
+  jenis_kelamin: "",
+  tempat_lahir: "",
+  tanggal_lahir: "",
+  agama: "",
+  no_hp: "",
+  alamat: "",
+  kelurahan: "",
+  kecamatan: "",
+  kota: "",
+  provinsi: "",
+  kode_pos: "",
+  asal_sekolah: "",
+  tahun_lulus: "",
+  nama_ayah: "",
+  pekerjaan_ayah: "",
+  nama_ibu: "",
+  pekerjaan_ibu: "",
+  no_hp_ortu: "",
+};
+
+const teks = (v: string, label: string, min = 2, max = 100): string | null => {
+  const s = v.trim();
+  if (!s) return `${label} wajib diisi.`;
+  if (s.length < min) return `${label} minimal ${min} karakter.`;
+  if (s.length > max) return `${label} maksimal ${max} karakter.`;
+  return null;
+};
+const nama = (v: string, label: string) => teks(v, label, 3, 100) || (/^[\p{L}\s.'-]+$/u.test(v.trim()) ? null : `${label} hanya boleh berisi huruf.`);
+const hp = (v: string, label: string) => (!v.trim() ? `${label} wajib diisi.` : /^08\d{8,12}$/.test(v.trim()) ? null : `${label} harus diawali 08 dan 10-14 digit.`);
+
+export function cekFormulir(f: Formulir): Partial<Record<keyof Formulir, string>> {
+  const e: Partial<Record<keyof Formulir, string>> = {};
+  const put = (k: keyof Formulir, m: string | null) => {
+    if (m) e[k] = m;
+  };
+  put("jenis_kelamin", f.jenis_kelamin === "L" || f.jenis_kelamin === "P" ? null : "Jenis kelamin wajib dipilih.");
+  put("tempat_lahir", teks(f.tempat_lahir, "Tempat lahir", 2, 60));
+
+  if (!f.tanggal_lahir) e.tanggal_lahir = "Tanggal lahir wajib diisi.";
+  else if (!/^\d{4}-\d{2}-\d{2}$/.test(f.tanggal_lahir) || Number.isNaN(new Date(f.tanggal_lahir).getTime())) e.tanggal_lahir = "Tanggal lahir tidak valid.";
+  else {
+    const lahir = new Date(f.tanggal_lahir);
+    const umur = (Date.now() - lahir.getTime()) / (365.25 * 24 * 3600 * 1000);
+    if (umur < 11 || umur > 25) e.tanggal_lahir = "Tanggal lahir tidak wajar (umur harus 11-25 tahun).";
+  }
+
+  put("agama", (AGAMA as readonly string[]).includes(f.agama) ? null : "Agama wajib dipilih.");
+  put("no_hp", hp(f.no_hp, "Nomor HP"));
+  put("alamat", teks(f.alamat, "Alamat", 5, 255));
+  if (f.kelurahan.trim().length > 80) e.kelurahan = "Maksimal 80 karakter.";
+  put("kecamatan", teks(f.kecamatan, "Kecamatan", 3, 80));
+  put("kota", teks(f.kota, "Kota/Kabupaten", 3, 80));
+  put("provinsi", teks(f.provinsi, "Provinsi", 3, 80));
+  if (f.kode_pos.trim() && !/^\d{5}$/.test(f.kode_pos.trim())) e.kode_pos = "Kode pos harus 5 digit angka.";
+  put("asal_sekolah", teks(f.asal_sekolah, "Asal sekolah", 3, 100));
+
+  const th = Number(f.tahun_lulus);
+  const tahunIni = new Date().getFullYear();
+  put("tahun_lulus", /^\d{4}$/.test(f.tahun_lulus) && th >= tahunIni - 10 && th <= tahunIni + 1 ? null : `Tahun lulus harus antara ${tahunIni - 10} dan ${tahunIni + 1}.`);
+
+  put("nama_ayah", nama(f.nama_ayah, "Nama ayah"));
+  put("pekerjaan_ayah", teks(f.pekerjaan_ayah, "Pekerjaan ayah", 3, 60));
+  put("nama_ibu", nama(f.nama_ibu, "Nama ibu"));
+  put("pekerjaan_ibu", teks(f.pekerjaan_ibu, "Pekerjaan ibu", 3, 60));
+  put("no_hp_ortu", hp(f.no_hp_ortu, "Nomor HP orang tua/wali"));
+  return e;
+}

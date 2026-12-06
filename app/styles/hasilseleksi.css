@@ -1,0 +1,156 @@
+/* ===== Halaman publik: Hasil Seleksi (hp-) - memakai tabel/modal dari status.css ===== */
+.hp {
+  position: relative;
+  min-height: 100vh;
+  color: #fff;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 3rem;
+}
+.hp-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.hp-bg img {
+  object-fit: cover;
+}
+.hp-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(6, 24, 12, 0.78));
+}
+.hp .navbar {
+  z-index: 3;
+}
+.hp-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(94%, 1240px);
+}
+.hp-head {
+  margin-top: 2.6rem;
+}
+.hp-head h1 {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 500;
+  color: #b8e62e;
+  line-height: 1.1;
+}
+.hp-head p {
+  margin-top: 0.5rem;
+  font-size: clamp(1.05rem, 2vw, 1.6rem);
+}
+.hp-pill {
+  display: inline-block;
+  margin: 1.8rem 0 1.1rem;
+  padding: 0.55rem 2.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  color: #6fd45f;
+  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  font-weight: 500;
+}
+
+/* Tiga kartu status */
+.hp-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+}
+.hp-kartu {
+  border-radius: 32px;
+  padding: 1.5rem 1.6rem;
+  display: flex;
+  gap: 1.1rem;
+  align-items: flex-start;
+  color: #111;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.hp-kartu.ok {
+  background: rgba(150, 215, 90, 0.82);
+}
+.hp-kartu.proses {
+  background: rgba(244, 211, 60, 0.85);
+}
+.hp-kartu.belum {
+  background: rgba(240, 110, 110, 0.85);
+}
+.hp-ikon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.hp-kartu.ok .hp-ikon {
+  background: #2f8f1c;
+}
+.hp-kartu.proses .hp-ikon {
+  background: #f7e83a;
+  color: #7a6a00;
+}
+.hp-kartu.belum .hp-ikon {
+  background: #e8401e;
+}
+.hp-kartu h3 {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+.hp-kartu.ok h3 {
+  color: #1f6a12;
+}
+.hp-kartu.proses h3 {
+  color: #8a7400;
+}
+.hp-kartu.belum h3 {
+  color: #c4300e;
+}
+.hp-kartu p {
+  margin-top: 0.3rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.hp-kartu b {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.hp-kartu b small {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Cek hasil */
+.hp-cek {
+  margin-top: 1.4rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  border-radius: 22px;
+  padding: 0.9rem 1.3rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.hp-info {
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-top: 1.1rem;
+}
+@media (max-width: 900px) {
+  .hp-cards {
+    grid-template-columns: 1fr;
+  }
+}

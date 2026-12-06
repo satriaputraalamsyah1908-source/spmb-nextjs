@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Rufina } from "next/font/google";
 import "./globals.css";
+import "./styles/responsif.css";
 
 const body = Cormorant_Garamond({
   subsets: ["latin"],
@@ -16,7 +17,7 @@ const display = Rufina({
 
 export const metadata: Metadata = {
   title: "SPMB - Sistem Penerimaan Murid Baru",
-  description: "Sistem Penerimaan Murid Baru SMA Citra Negara",
+  description: "Sistem Penerimaan Murid Baru SMK Citra Negara",
 };
 
 export default function RootLayout({
